@@ -1,131 +1,308 @@
 "use client";
 
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { useState, useRef, useEffect } from "react";
+import { Copy, Check, ArrowUpRight, FileText } from "lucide-react";
 import TerminalWindow from "../ui/TerminalWindow";
+import SectionHeading from "../ui/SectionHeading";
+import { profile, contactChannels } from "@/lib/data";
+import { cardIn, revealStagger, viewportOnce } from "@/lib/motion";
 
-export default function Contact() {
-    const [input, setInput] = useState("");
-    const [history, setHistory] = useState<{ type: "input" | "response"; text: string }[]>([]);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const scrollRef = useRef<HTMLDivElement>(null);
+type HistoryEntry = { type: "input" | "response"; text: string };
 
-    useEffect(() => {
-        if (scrollRef.current) {
-            scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+/* ---------------- command registry ---------------- */
+
+const COMMANDS: Record<string, { hint: string; run: () => string }> = {
+    help: {
+        hint: "list every command",
+        run: () =>
+            "available: about · email · phone · github · linkedin · resume · status · stack · copy <email|phone|github|linkedin> · clear",
+    },
+    about: {
+        hint: "one-line intro",
+        run: () => `${profile.name} — ${profile.role}. ${profile.education.institution}.`,
+    },
+    email: { hint: "show email", run: () => `${profile.email} — type 'copy email' to copy.` },
+    phone: { hint: "show phone", run: () => `${profile.phone} — type 'copy phone' to copy.` },
+    github: { hint: "show GitHub", run: () => `${profile.social.github} — type 'copy github' to copy.` },
+    linkedin: {
+        hint: "show LinkedIn",
+        run: () => `${profile.social.linkedin} — type 'copy linkedin' to copy.`,
+    },
+    resume: {
+        hint: "download resume",
+        run: () => {
+            window.open(profile.resumeUrl, "_blank");
+            return "opening resume.pdf …";
+        },
+    },
+    status: {
+        hint: "availability",
+        run: () => `● ${profile.availability.status} — response time: usually within a day.`,
+    },
+    stack: {
+        hint: "current stack",
+        run: () => "TypeScript · Next.js · Python · MongoDB · Three.js · and whatever the problem needs.",
+    },
+    whoami: { hint: "who are you?", run: () => "guest — but hopefully not for long." },
+};
+
+const COPY_TARGETS: Record<string, string> = {
+    email: profile.email,
+    phone: profile.phone,
+    github: profile.social.github,
+    linkedin: profile.social.linkedin,
+};
+
+function runCommand(raw: string): string | "CLEAR" {
+    const cmd = raw.trim().toLowerCase();
+    if (cmd === "clear") return "CLEAR";
+
+    if (cmd.startsWith("copy ")) {
+        const target = cmd.slice(5).trim();
+        const value = COPY_TARGETS[target];
+        if (value) {
+            navigator.clipboard.writeText(value);
+            return `${target} copied to clipboard ✓`;
         }
-    }, [history]);
+        return `nothing to copy for '${target}' — try copy email | phone | github | linkedin`;
+    }
 
-    const handleCommand = (e: React.FormEvent) => {
+    if (cmd in COMMANDS) return COMMANDS[cmd].run();
+    if (/^(hi|hello|hey)\b/.test(cmd)) return "hey! type 'help' to see what I can do.";
+    if (/hire|work|intern/.test(cmd)) return `let's talk — ${profile.email} or type 'linkedin'.`;
+    return `command not found: ${cmd} — type 'help'.`;
+}
+
+/** First registered command starting with the current input (for ghost hint). */
+function suggestionFor(input: string): string | null {
+    const cmd = input.trim().toLowerCase();
+    if (!cmd) return null;
+    const match = Object.keys(COMMANDS).find((c) => c.startsWith(cmd) && c !== cmd);
+    return match ?? null;
+}
+
+/* ---------------- channel card ---------------- */
+
+function ChannelCard({ channel }: { channel: (typeof contactChannels)[number] }) {
+    const [copied, setCopied] = useState(false);
+
+    const copy = (e: React.MouseEvent) => {
         e.preventDefault();
-        if (!input.trim()) return;
-
-        const cmd = input.trim().toLowerCase();
-        setHistory((prev) => [...prev, { type: "input", text: input }]);
-        setInput("");
-        setIsProcessing(true);
-
-        setTimeout(() => {
-            let response = "";
-            if (cmd.includes("hello") || cmd.includes("hi there")) {
-                response = "Greetings, user. How can I assist you today?";
-            } else if (cmd == "github") {
-                response = "Here is my Github to connect with me: https://github.com/vedantjoshi18. Type 'copy github' to copy.";
-            } else if (cmd === "copy github") {
-                navigator.clipboard.writeText("https://github.com/vedantjoshi18");
-                response = "Github copied to clipboard!";
-            } else if (cmd === "email") {
-                response = "You can reach me at: vedantjosh5@gmail.com. Type 'copy email' to copy.";
-            } else if (cmd === "phone") {
-                response = "My contact number is: 9606157692. Type 'copy phone' to copy.";
-            } else if (cmd === "copy email") {
-                navigator.clipboard.writeText("vedantjosh5@gmail.com");
-                response = "Email copied to clipboard!";
-            } else if (cmd === "copy phone") {
-                navigator.clipboard.writeText("9606157692");
-                response = "Phone number copied to clipboard!";
-            } else if (cmd.includes("hire") || cmd.includes("work")) {
-                response = "Here is my Linkedin to connect with me: https://www.linkedin.com/in/vedant-joshi-1237b8315/. Type 'copy linkedin' to copy.";
-            } else if (cmd === "copy linkedin") {
-                navigator.clipboard.writeText("https://www.linkedin.com/in/vedant-joshi-1237b8315/");
-                response = "Linkedin copied to clipboard!";
-            } else if (cmd === "help") {
-                response = "Available commands: email, phone, hire, clear, status, github";
-            } else if (cmd === "status") {
-                response = "I am currently open to new opportunities! Let's build something amazing together.";
-            } else if (cmd === "clear") {
-                setHistory([]);
-                setIsProcessing(false);
-                return;
-            } else {
-                response = `Command not recognized: ${cmd}. Type 'help' for available commands.`;
-            }
-
-            setHistory((prev) => [...prev, { type: "response", text: response }]);
-            setIsProcessing(false);
-        }, 600);
+        e.stopPropagation();
+        navigator.clipboard.writeText(channel.value);
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1600);
     };
 
     return (
-        <section id="contact" className="py-32 px-4 md:px-10 max-w-4xl mx-auto">
-            <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                className="text-center mb-16"
-            >
-                <h2 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500 mb-6 tracking-tight">
-                    Get In Touch
-                </h2>
-                <p className="text-gray-400 max-w-xl mx-auto text-lg">
-                    Have a question or want to work together? Drop a message in the terminal below.
+        <a
+            href={channel.href}
+            target={channel.href.startsWith("http") ? "_blank" : undefined}
+            rel="noopener noreferrer"
+            className="glass glass-hover group flex items-center justify-between rounded-2xl p-5"
+        >
+            <div className="min-w-0">
+                <p className="mb-0.5 font-mono text-[10px] uppercase tracking-[0.2em] text-ink-mute">
+                    {channel.label}
                 </p>
-            </motion.div>
-
-            <TerminalWindow title="vedant@portfolio:~/messages">
-                <div
-                    ref={scrollRef}
-                    className="h-[400px] overflow-y-auto font-mono text-sm md:text-base p-2 space-y-4 scrollbar-hide"
+                <p className="truncate text-sm text-ink-dim transition-colors group-hover:text-ink">
+                    {channel.value}
+                </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5 pl-3">
+                <button
+                    onClick={copy}
+                    aria-label={`Copy ${channel.label}`}
+                    className="rounded-lg border border-glass-border p-2 text-ink-mute transition-colors hover:bg-white/10 hover:text-ink"
                 >
-                    <div className="text-terminal-green opacity-70">
-                        Type &apos;help&apos; to see available commands or try &apos;email&apos; or &apos;phone&apos;!
+                    {copied ? <Check className="h-3.5 w-3.5 text-terminal-green" /> : <Copy className="h-3.5 w-3.5" />}
+                </button>
+                <ArrowUpRight className="h-4 w-4 text-ink-mute transition-all group-hover:translate-x-0.5 group-hover:text-accent-bright" />
+            </div>
+        </a>
+    );
+}
+
+/* ---------------- section ---------------- */
+
+const QUICK_ACTIONS = ["help", "status", "email", "resume"] as const;
+
+export default function Contact() {
+    const [input, setInput] = useState("");
+    const [history, setHistory] = useState<HistoryEntry[]>([]);
+    const [commandLog, setCommandLog] = useState<string[]>([]);
+    const [logIndex, setLogIndex] = useState(-1);
+    const scrollRef = useRef<HTMLDivElement>(null);
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight });
+    }, [history]);
+
+    const execute = useCallback((raw: string) => {
+        if (!raw.trim()) return;
+        const result = runCommand(raw);
+        if (result === "CLEAR") {
+            setHistory([]);
+        } else {
+            setHistory((prev) => [
+                ...prev,
+                { type: "input", text: raw },
+                { type: "response", text: result },
+            ]);
+        }
+        setCommandLog((prev) => [...prev, raw]);
+        setLogIndex(-1);
+        setInput("");
+    }, []);
+
+    const suggestion = suggestionFor(input);
+
+    const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "Tab" && suggestion) {
+            e.preventDefault();
+            setInput(suggestion);
+        } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            const next = logIndex < 0 ? commandLog.length - 1 : Math.max(logIndex - 1, 0);
+            if (commandLog[next]) {
+                setInput(commandLog[next]);
+                setLogIndex(next);
+            }
+        } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (logIndex >= 0 && logIndex < commandLog.length - 1) {
+                setInput(commandLog[logIndex + 1]);
+                setLogIndex(logIndex + 1);
+            } else {
+                setInput("");
+                setLogIndex(-1);
+            }
+        }
+    };
+
+    return (
+        <section id="contact" className="mx-auto max-w-6xl px-6 py-32 md:px-10">
+            <SectionHeading
+                index="07"
+                id="contact"
+                title="Let's build something."
+                lede="In a hurry? Everything a recruiter needs is on the left. Curious? The terminal on the right knows more."
+            />
+
+            <motion.div
+                variants={revealStagger(0.1)}
+                initial="hidden"
+                whileInView="show"
+                viewport={viewportOnce}
+                className="grid gap-6 lg:grid-cols-[minmax(300px,2fr)_3fr]"
+            >
+                {/* Frictionless channel panel */}
+                <motion.div variants={cardIn} className="flex flex-col gap-3">
+                    <div className="glass mb-1 flex items-center gap-3 rounded-2xl p-5">
+                        <span className="relative flex h-2.5 w-2.5">
+                            <span className="h-2.5 w-2.5 rounded-full bg-terminal-green animate-pulse-dot" />
+                        </span>
+                        <div>
+                            <p className="text-sm font-medium text-ink">{profile.availability.status}</p>
+                            <p className="font-mono text-xs text-ink-mute">{profile.location} · replies within a day</p>
+                        </div>
                     </div>
 
-                    {history.map((item, i) => (
-                        <div key={i} className="flex flex-col gap-1">
-                            {item.type === "input" ? (
-                                <div className="flex gap-2 text-white">
-                                    <span className="text-terminal-green">➜</span>
-                                    <span className="text-blue-400">~/guest</span>
-                                    <span>{item.text}</span>
-                                </div>
-                            ) : (
-                                <div className="flex gap-2 text-gray-400">
-                                    <span className="text-purple-500">◈</span>
-                                    <p>{item.text}</p>
-                                </div>
-                            )}
-                        </div>
+                    {contactChannels.map((channel) => (
+                        <ChannelCard key={channel.id} channel={channel} />
                     ))}
 
-                    {isProcessing && (
-                        <div className="flex gap-2 text-gray-500 animate-pulse">
-                            <span>Processing...</span>
-                        </div>
-                    )}
+                    <a
+                        href={profile.resumeUrl}
+                        download
+                        className="group mt-1 flex items-center justify-center gap-2 rounded-2xl bg-ink px-6 py-4 font-medium text-black transition-transform hover:scale-[1.02]"
+                    >
+                        <FileText className="h-4 w-4" />
+                        Download resume
+                        <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </a>
+                </motion.div>
 
-                    <form onSubmit={handleCommand} className="flex gap-2 group">
-                        <span className="text-terminal-green">➜</span>
-                        <span className="text-blue-400">~/guest</span>
-                        <input
-                            type="text"
-                            value={input}
-                            onChange={(e) => setInput(e.target.value)}
-                            className="flex-1 bg-transparent border-none outline-none text-white caret-blue-500"
-                        />
-                    </form>
-                </div>
-            </TerminalWindow>
+                {/* Interactive terminal */}
+                <motion.div variants={cardIn}>
+                    <TerminalWindow title={`vedant@portfolio:~/contact`} className="h-full">
+                        <div
+                            ref={scrollRef}
+                            onClick={() => inputRef.current?.focus()}
+                            className="flex h-[420px] flex-col overflow-y-auto p-1 text-sm scrollbar-hide md:text-base"
+                            data-lenis-prevent
+                        >
+                            <p className="mb-4 text-terminal-green/80">
+                                interactive shell — type &apos;help&apos;, hit Tab to autocomplete, ↑ for history.
+                            </p>
+
+                            <div className="space-y-3">
+                                {history.map((item, i) =>
+                                    item.type === "input" ? (
+                                        <div key={i} className="flex gap-2 text-ink">
+                                            <span className="text-terminal-green">➜</span>
+                                            <span className="text-accent-bright">~/guest</span>
+                                            <span>{item.text}</span>
+                                        </div>
+                                    ) : (
+                                        <div key={i} className="flex gap-2 pl-1 text-ink-dim">
+                                            <span className="text-accent-indigo">◈</span>
+                                            <p className="break-words">{item.text}</p>
+                                        </div>
+                                    ),
+                                )}
+                            </div>
+
+                            {/* Prompt */}
+                            <form
+                                onSubmit={(e) => {
+                                    e.preventDefault();
+                                    execute(input);
+                                }}
+                                className="mt-3 flex items-center gap-2"
+                            >
+                                <span className="text-terminal-green">➜</span>
+                                <span className="text-accent-bright">~/guest</span>
+                                <div className="relative flex-1">
+                                    {/* Ghost autocomplete hint */}
+                                    {suggestion && (
+                                        <span aria-hidden="true" className="pointer-events-none absolute inset-0 text-ink-faint">
+                                            {suggestion}
+                                        </span>
+                                    )}
+                                    <input
+                                        ref={inputRef}
+                                        type="text"
+                                        value={input}
+                                        onChange={(e) => setInput(e.target.value)}
+                                        onKeyDown={onKeyDown}
+                                        aria-label="Terminal command input"
+                                        autoComplete="off"
+                                        spellCheck={false}
+                                        className="relative w-full border-none bg-transparent text-ink caret-accent-bright outline-none"
+                                    />
+                                </div>
+                            </form>
+
+                            {/* Quick actions */}
+                            <div className="mt-auto flex flex-wrap gap-2 pt-6">
+                                {QUICK_ACTIONS.map((action) => (
+                                    <button
+                                        key={action}
+                                        type="button"
+                                        onClick={() => execute(action)}
+                                        className="rounded-full border border-glass-border px-3 py-1 font-mono text-xs text-ink-mute transition-colors hover:border-accent/40 hover:text-accent-bright"
+                                    >
+                                        $ {action}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+                    </TerminalWindow>
+                </motion.div>
+            </motion.div>
         </section>
     );
 }

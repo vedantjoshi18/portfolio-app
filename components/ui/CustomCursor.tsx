@@ -2,8 +2,17 @@
 
 import { useEffect, useState } from "react";
 import { motion, useMotionValue, useSpring } from "framer-motion";
+import { useFinePointer } from "@/lib/hooks";
 
+const INTERACTIVE_SELECTOR = "a, button, input, textarea, select, [role='button'], .interactive";
+
+/**
+ * Custom cursor — rendered only on devices with a fine pointer.
+ * Uses a single delegated mouseover/mouseout pair instead of per-element
+ * listeners + MutationObserver, so dynamically added elements just work.
+ */
 export default function CustomCursor() {
+    const enabled = useFinePointer();
     const [isHovered, setIsHovered] = useState(false);
     const cursorX = useMotionValue(-100);
     const cursorY = useMotionValue(-100);
@@ -13,61 +22,36 @@ export default function CustomCursor() {
     const cursorYSpring = useSpring(cursorY, springConfig);
 
     useEffect(() => {
+        if (!enabled) return;
+
         const moveCursor = (e: MouseEvent) => {
-            cursorX.set(e.clientX - 16); // Center the cursor (32px width / 2)
+            cursorX.set(e.clientX - 16);
             cursorY.set(e.clientY - 16);
         };
-
-        const handleMouseEnter = () => setIsHovered(true);
-        const handleMouseLeave = () => setIsHovered(false);
+        const onOver = (e: MouseEvent) => {
+            if ((e.target as Element).closest?.(INTERACTIVE_SELECTOR)) setIsHovered(true);
+        };
+        const onOut = (e: MouseEvent) => {
+            if ((e.target as Element).closest?.(INTERACTIVE_SELECTOR)) setIsHovered(false);
+        };
 
         window.addEventListener("mousemove", moveCursor);
-
-        // Add event listeners for interactive elements
-        const interactiveElements = document.querySelectorAll(
-            "a, button, input, textarea, select, .interactive"
-        );
-
-        interactiveElements.forEach((el) => {
-            el.addEventListener("mouseenter", handleMouseEnter);
-            el.addEventListener("mouseleave", handleMouseLeave);
-        });
-
+        document.addEventListener("mouseover", onOver);
+        document.addEventListener("mouseout", onOut);
         return () => {
             window.removeEventListener("mousemove", moveCursor);
-            interactiveElements.forEach((el) => {
-                el.removeEventListener("mouseenter", handleMouseEnter);
-                el.removeEventListener("mouseleave", handleMouseLeave);
-            });
+            document.removeEventListener("mouseover", onOver);
+            document.removeEventListener("mouseout", onOut);
         };
-    }, [cursorX, cursorY]);
+    }, [enabled, cursorX, cursorY]);
 
-    // Re-attach listeners when DOM changes (simplified observation)
-    useEffect(() => {
-        const observer = new MutationObserver(() => {
-            const interactiveElements = document.querySelectorAll(
-                "a, button, input, textarea, select, .interactive"
-            );
-            const handleMouseEnter = () => setIsHovered(true);
-            const handleMouseLeave = () => setIsHovered(false);
-
-            interactiveElements.forEach((el) => {
-                el.addEventListener("mouseenter", handleMouseEnter);
-                el.addEventListener("mouseleave", handleMouseLeave);
-            });
-        });
-
-        observer.observe(document.body, { childList: true, subtree: true });
-        return () => observer.disconnect();
-    }, []);
+    if (!enabled) return null;
 
     return (
         <motion.div
-            className="fixed top-0 left-0 w-8 h-8 rounded-full border border-white pointer-events-none z-50 mix-blend-difference"
-            style={{
-                x: cursorXSpring,
-                y: cursorYSpring,
-            }}
+            aria-hidden="true"
+            className="pointer-events-none fixed left-0 top-0 z-[95] h-8 w-8 rounded-full border border-white mix-blend-difference"
+            style={{ x: cursorXSpring, y: cursorYSpring }}
             animate={{
                 scale: isHovered ? 2.5 : 1,
                 backgroundColor: isHovered ? "rgba(255, 255, 255, 1)" : "rgba(255, 255, 255, 0)",
