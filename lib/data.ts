@@ -142,7 +142,7 @@ export const projects: Project[] = [
         title: "EventHub",
         category: "Full-Stack Platform",
         year: "2025",
-        image: "https://images.unsplash.com/photo-1540575861501-7ad060e39fe5?q=80&w=2670&auto=format&fit=crop",
+        image: "/eventhub-dashboard.jpg",
         summary: "End-to-end event management for university fests — registration, attendance, and real-time organizer↔student communication in one place.",
         problem: "Campus events ran on spreadsheets, WhatsApp groups and paper attendance — organizers lost hours reconciling registrations and students missed updates.",
         solution: "A single platform: role-based dashboards for organizers, one-tap registration and check-in for students, and live announcements — built on Next.js with MongoDB and REST APIs.",
