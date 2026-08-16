@@ -52,7 +52,7 @@ export const heroStats = [
     { value: "6", label: "Leadership roles", detail: "clubs, teams & community" },
 ] as const;
 
-export const heroTech = ["TypeScript", "Next.js", "Python", "Three.js", "MongoDB"] as const;
+export const heroTech = ["TypeScript", "Next.js", "Socket.IO", "Python", "Three.js"] as const;
 
 /* ------------------------------------------------------------------ */
 /* About                                                               */
@@ -114,8 +114,31 @@ export interface Project {
 
 export const projects: Project[] = [
     {
-        id: "eventhub",
+        id: "ergrid",
         index: "001",
+        title: "ERGrid",
+        category: "Full-Stack · Real-Time · Healthcare",
+        year: "2026",
+        image: "https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=2670&auto=format&fit=crop",
+        summary: "A real-time, city-wide healthcare coordination platform that transforms isolated hospitals into a collaborative, intelligence-driven emergency response network.",
+        problem: "Emergency response systems route ambulances to the nearest hospital by default — only to find no ICU beds, no specialist on call, or a depleted blood bank. This causes deadly diversion delays and chaotic ER bottlenecks.",
+        solution: "ERGrid evaluates live operational data across the entire city network — ER/ICU capacity, specialist availability, blood inventory — to recommend the most clinically suitable destination within milliseconds. Socket.IO-powered dashboards keep dispatchers, hospitals, and ambulances in perfect sync.",
+        impact: "End-to-end emergency coordination loop: case creation → explainable routing recommendations → triage handoff → ambulance tracking — all in real time, across five role-based dashboards.",
+        metrics: [
+            { value: "5 dashboards", label: "dispatcher · triage · ambulance · blood bank · admin" },
+            { value: "Real-time", label: "Socket.IO sync across all actors" },
+            { value: "< 100ms", label: "routing recommendation latency" },
+            { value: "OSRM", label: "turn-by-turn street routing" },
+        ],
+        stack: ["Next.js 15", "React 19", "TypeScript", "Node.js", "Socket.IO", "Prisma", "PostgreSQL", "Tailwind CSS", "Leaflet", "Docker"],
+        lessons: "Building for multiple simultaneous user roles in a real-time system taught me that the hardest problem isn't the algorithm — it's keeping every actor's state consistent while the world changes under them.",
+        links: { github: "https://github.com/vedantjoshi18/ERGrid" },
+        featured: true,
+        className: "md:col-span-2 md:row-span-2",
+    },
+    {
+        id: "eventhub",
+        index: "002",
         title: "EventHub",
         category: "Full-Stack Platform",
         year: "2025",
@@ -133,11 +156,11 @@ export const projects: Project[] = [
         lessons: "Designing for two very different user roles taught me to treat information architecture as a first-class engineering problem.",
         links: { github: "https://github.com/vedantjoshi18" },
         featured: true,
-        className: "md:col-span-2 md:row-span-2",
+        className: "md:col-span-2 md:row-span-1",
     },
     {
         id: "prosthetic-arm",
-        index: "002",
+        index: "003",
         title: "Prosthetic Arm",
         category: "Robotics · Hardware",
         year: "2024",
@@ -159,7 +182,7 @@ export const projects: Project[] = [
     },
     {
         id: "smart-shelter",
-        index: "003",
+        index: "004",
         title: "Smart Shelter",
         category: "IoT · Automation",
         year: "2024",
@@ -180,7 +203,7 @@ export const projects: Project[] = [
     },
     {
         id: "proposition-calculator",
-        index: "004",
+        index: "005",
         title: "Proposition Calculator",
         category: "Logic · Developer Tool",
         year: "2025",
@@ -227,7 +250,7 @@ export const skillDomains: SkillDomain[] = [
         label: "Languages",
         hue: "#7DB1FF",
         skills: [
-            { name: "TypeScript", level: 4, projects: ["eventhub"] },
+            { name: "TypeScript", level: 4, projects: ["ergrid", "eventhub"] },
             { name: "JavaScript", level: 4, projects: ["eventhub", "proposition-calculator"] },
             { name: "Python", level: 4, projects: [] },
             { name: "C++", level: 3, projects: ["prosthetic-arm", "smart-shelter"] },
@@ -240,9 +263,9 @@ export const skillDomains: SkillDomain[] = [
         label: "Frontend",
         hue: "#8B8DF9",
         skills: [
-            { name: "Next.js", level: 4, projects: ["eventhub"] },
-            { name: "React", level: 4, projects: ["eventhub"] },
-            { name: "Tailwind CSS", level: 4, projects: ["eventhub"] },
+            { name: "Next.js", level: 4, projects: ["ergrid", "eventhub"] },
+            { name: "React", level: 4, projects: ["ergrid", "eventhub"] },
+            { name: "Tailwind CSS", level: 4, projects: ["ergrid", "eventhub"] },
             { name: "Framer Motion", level: 3, projects: [] },
             { name: "Three.js", level: 3, projects: [], learning: true },
         ],
@@ -252,11 +275,11 @@ export const skillDomains: SkillDomain[] = [
         label: "Backend & Data",
         hue: "#5EEAD4",
         skills: [
-            { name: "Node.js", level: 4, projects: ["eventhub"] },
+            { name: "Node.js", level: 4, projects: ["ergrid", "eventhub"] },
             { name: "Express", level: 3, projects: ["eventhub"] },
             { name: "MongoDB", level: 4, projects: ["eventhub"] },
-            { name: "SQL", level: 3, projects: [] },
-            { name: "REST APIs", level: 4, projects: ["eventhub"] },
+            { name: "SQL", level: 3, projects: ["ergrid"] },
+            { name: "REST APIs", level: 4, projects: ["ergrid", "eventhub"] },
         ],
     },
     {
@@ -276,7 +299,7 @@ export const skillDomains: SkillDomain[] = [
         hue: "#FFD48A",
         skills: [
             { name: "Figma", level: 4, projects: [] },
-            { name: "Git / GitHub", level: 4, projects: ["eventhub", "proposition-calculator"] },
+            { name: "Git / GitHub", level: 4, projects: ["ergrid", "eventhub", "proposition-calculator"] },
             { name: "Adobe XD", level: 3, projects: [] },
             { name: "Responsive Design", level: 4, projects: ["eventhub"] },
         ],

@@ -7,7 +7,7 @@ import MagneticButton from "@/components/ui/MagneticButton";
 import { profile, heroStats, heroTech } from "@/lib/data";
 import { EASE, lineReveal, reveal, revealStagger } from "@/lib/motion";
 
-/** Rotates through focus areas with a masked vertical roll. */
+/** Rotates through focus areas with a crossfade + blur. */
 function RotatingFocus() {
     const [index, setIndex] = useState(0);
 
@@ -20,15 +20,19 @@ function RotatingFocus() {
     }, []);
 
     return (
-        <span className="relative inline-flex h-[1.4em] overflow-hidden align-bottom">
-            <AnimatePresence mode="popLayout" initial={false}>
+        <span className="relative inline-grid">
+            {/* Invisible sizer — reserves width of the longest phrase */}
+            <span className="invisible col-start-1 row-start-1 whitespace-nowrap">
+                {profile.focusAreas.reduce((a, b) => (a.length >= b.length ? a : b), "")}
+            </span>
+            <AnimatePresence mode="wait">
                 <motion.span
                     key={index}
-                    initial={{ y: "100%", opacity: 0 }}
-                    animate={{ y: "0%", opacity: 1 }}
-                    exit={{ y: "-100%", opacity: 0 }}
-                    transition={{ duration: 0.55, ease: EASE }}
-                    className="whitespace-nowrap text-ink"
+                    initial={{ opacity: 0, filter: "blur(8px)" }}
+                    animate={{ opacity: 1, filter: "blur(0px)" }}
+                    exit={{ opacity: 0, filter: "blur(8px)" }}
+                    transition={{ duration: 0.4, ease: EASE }}
+                    className="col-start-1 row-start-1 whitespace-nowrap text-ink"
                 >
                     {profile.focusAreas[index]}
                 </motion.span>
