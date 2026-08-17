@@ -74,7 +74,7 @@ export default function Hero() {
 
                 {/* Telemetry eyebrow */}
                 <motion.p variants={reveal} className="eyebrow mb-6">
-                    [ {profile.education.degree} · {profile.education.honors} ]
+                    [ {profile.education.degree} · {profile.education.honors} · {profile.education.elective} ]
                 </motion.p>
 
                 {/* Masked-line display headline */}

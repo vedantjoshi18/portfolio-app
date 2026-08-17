@@ -24,6 +24,7 @@ export const profile = {
         institution: "Christ University, Bangalore",
         degree: "B.Tech Computer Science — AI/ML",
         honors: "Honors in Cybersecurity",
+        elective: "Elective in Digital Video Technologies",
         years: "2024 — 2028",
     },
     location: "Bangalore, India",
@@ -47,8 +48,8 @@ export const profile = {
 /* ------------------------------------------------------------------ */
 
 export const heroStats = [
-    { value: "10+", label: "Projects shipped", detail: "web, IoT & robotics" },
-    { value: "4", label: "Domains", detail: "web · AI/ML · IoT · security" },
+    { value: "11+", label: "Projects shipped", detail: "web, mobile, IoT & robotics" },
+    { value: "5", label: "Domains", detail: "web · AI/ML · IoT · security · video" },
     { value: "6", label: "Leadership roles", detail: "clubs, teams & community" },
 ] as const;
 
@@ -79,7 +80,7 @@ export const about = {
     },
     currentFocus: {
         title: "Currently exploring",
-        items: ["LLM-powered developer tools", "GPU particle systems & shaders", "Applied ML for accessibility tech"],
+        items: ["LLM-powered developer tools", "GPU particle systems & shaders", "Applied ML for accessibility tech", "Digital video pipelines & streaming protocols"],
     },
     funFacts: [
         "University choir member — I debug better after singing",
@@ -222,6 +223,29 @@ export const projects: Project[] = [
         featured: false,
         className: "md:col-span-2 md:row-span-1",
     },
+    {
+        id: "nevark-logistics",
+        index: "006",
+        title: "Nevark Logistics",
+        category: "Mobile · Flutter · Internship",
+        year: "2026",
+        image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2670&auto=format&fit=crop",
+        summary: "A dark-themed, mobile-first logistics workflow app built with Flutter during a 30-day internship at Nevark Technologies — covering consignment lifecycle, fleet management, driver coordination, and live GPS tracking.",
+        problem: "Logistics operators juggled spreadsheets, phone calls, and separate apps to manage consignments, fleets, and driver assignments — leading to missed shipments, assignment errors, and zero real-time visibility.",
+        solution: "Built two Flutter applications (Agency & Driver) with end-to-end workflows: auth with OTP verification, role-based onboarding, consignment creation and assignment, hierarchical vehicle taxonomy, fleet management, and live GPS tracking via Google Maps with WebSocket-ready architecture.",
+        impact: "Delivered production-ready frontends for both Agency and Driver roles — structured vehicle taxonomy replaced free-text inputs, live tracking replaced phone-based ETAs, and validation-heavy forms eliminated data entry errors.",
+        metrics: [
+            { value: "2 apps", label: "Agency & Driver frontends" },
+            { value: "30 days", label: "internship delivery timeline" },
+            { value: "15+ screens", label: "end-to-end workflow coverage" },
+            { value: "Live GPS", label: "real-time tracking integration" },
+        ],
+        stack: ["Flutter", "Dart", "Provider", "GoRouter", "Google Maps", "Geolocator", "WebSockets", "JWT Auth", "SharedPreferences", "REST APIs"],
+        lessons: "Working within a real company's development team taught me that shipping production software is as much about coordination, validation edge cases, and deployment constraints as it is about writing clean code.",
+        links: { github: "https://github.com/NevarkTechnologies/nevark-agency-app" },
+        featured: true,
+        className: "md:col-span-2 md:row-span-1",
+    },
 ];
 
 /* ------------------------------------------------------------------ */
@@ -253,6 +277,7 @@ export const skillDomains: SkillDomain[] = [
             { name: "TypeScript", level: 4, projects: ["ergrid", "eventhub"] },
             { name: "JavaScript", level: 4, projects: ["eventhub", "proposition-calculator"] },
             { name: "Python", level: 4, projects: [] },
+            { name: "Dart", level: 3, projects: ["nevark-logistics"] },
             { name: "C++", level: 3, projects: ["prosthetic-arm", "smart-shelter"] },
             { name: "Java", level: 3, projects: [] },
             { name: "C", level: 3, projects: [] },
@@ -265,6 +290,7 @@ export const skillDomains: SkillDomain[] = [
         skills: [
             { name: "Next.js", level: 4, projects: ["ergrid", "eventhub"] },
             { name: "React", level: 4, projects: ["ergrid", "eventhub"] },
+            { name: "Flutter", level: 3, projects: ["nevark-logistics"] },
             { name: "Tailwind CSS", level: 4, projects: ["ergrid", "eventhub"] },
             { name: "Framer Motion", level: 3, projects: [] },
             { name: "Three.js", level: 3, projects: [], learning: true },
@@ -304,9 +330,20 @@ export const skillDomains: SkillDomain[] = [
             { name: "Responsive Design", level: 4, projects: ["eventhub"] },
         ],
     },
+    {
+        id: "video",
+        label: "Digital Video",
+        hue: "#FF8A8A",
+        skills: [
+            { name: "FFmpeg / FFplay", level: 3, projects: [] },
+            { name: "HLS / Streaming", level: 3, projects: [] },
+            { name: "Containers & Codecs", level: 3, projects: [] },
+            { name: "Media Pipelines", level: 2, projects: [], learning: true },
+        ],
+    },
 ];
 
-export const learningRoadmap = ["LangChain & agentic AI", "WebGPU / shaders", "Penetration testing (honors track)"] as const;
+export const learningRoadmap = ["LangChain & agentic AI", "WebGPU / shaders", "Penetration testing (honors track)", "Video streaming & transcoding (DVT elective)"] as const;
 
 /* ------------------------------------------------------------------ */
 /* Experience & Leadership                                             */
@@ -325,6 +362,23 @@ export interface ExperienceEntry {
 }
 
 export const experiences: ExperienceEntry[] = [
+    {
+        id: "nevark",
+        org: "Nevark Technologies LLP",
+        role: "Frontend Developer Intern",
+        context: "Logistics SaaS startup",
+        period: "Apr 2026 — May 2026",
+        summary: "Built two production Flutter applications (Agency & Driver) for a logistics management platform — covering consignment lifecycle, fleet management, live GPS tracking, and driver coordination across 15+ screens in 30 days.",
+        highlights: [
+            "Developed Agency and Driver mobile apps end-to-end with Flutter, Provider, and GoRouter",
+            "Integrated live GPS tracking with Google Maps, Geolocator, and WebSocket-ready architecture",
+            "Designed a hierarchical vehicle taxonomy system (Category → OEM → Series → Model → Variant) replacing free-text inputs",
+            "Implemented validation-heavy forms, OTP auth flows, role-based routing guards, and dark/light theme switching",
+            "Coordinated with backend team on REST API integration, JWT auth, and AWS EC2 deployment workflows",
+        ],
+        tags: ["Flutter", "Dart", "Mobile Dev", "Internship", "Logistics"],
+        current: false,
+    },
     {
         id: "ieee",
         org: "IEEE Computer Society",
