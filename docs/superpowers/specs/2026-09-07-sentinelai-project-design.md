@@ -21,7 +21,7 @@ SentinelAI represents a core portfolio showcase uniting Vedant's major in Comput
     id: "sentinelai",
     index: "002",
     title: "SentinelAI",
-    category: "Cyber Security · AI/ML · AppSec",
+    category: "Cyber Security · AI/ML",
     year: "2026",
     image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2670&auto=format&fit=crop",
     summary: "A portfolio-grade application security and intrusion detection platform combining deterministic WAF rules, character-level TF-IDF NLP machine learning, unsupervised behavioral anomaly detection, and a dynamic risk engine with non-dilution risk floors.",
