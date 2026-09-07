@@ -299,7 +299,7 @@ export const skillDomains: SkillDomain[] = [
         skills: [
             { name: "TypeScript", level: 4, projects: ["ergrid", "eventhub"] },
             { name: "JavaScript", level: 4, projects: ["eventhub", "proposition-calculator"] },
-            { name: "Python", level: 4, projects: [] },
+            { name: "Python", level: 4, projects: ["sentinelai"] },
             { name: "Dart", level: 3, projects: ["nevark-logistics"] },
             { name: "C++", level: 3, projects: ["prosthetic-arm", "smart-shelter"] },
             { name: "Java", level: 3, projects: [] },
@@ -312,9 +312,9 @@ export const skillDomains: SkillDomain[] = [
         hue: "#8B8DF9",
         skills: [
             { name: "Next.js", level: 4, projects: ["ergrid", "eventhub"] },
-            { name: "React", level: 4, projects: ["ergrid", "eventhub"] },
+            { name: "React", level: 4, projects: ["ergrid", "eventhub", "sentinelai"] },
             { name: "Flutter", level: 3, projects: ["nevark-logistics"] },
-            { name: "Tailwind CSS", level: 4, projects: ["ergrid", "eventhub"] },
+            { name: "Tailwind CSS", level: 4, projects: ["ergrid", "eventhub", "sentinelai"] },
             { name: "Framer Motion", level: 3, projects: [] },
             { name: "Three.js", level: 3, projects: [], learning: true },
         ],
@@ -324,11 +324,11 @@ export const skillDomains: SkillDomain[] = [
         label: "Backend & Data",
         hue: "#5EEAD4",
         skills: [
-            { name: "Node.js", level: 4, projects: ["ergrid", "eventhub"] },
-            { name: "Express", level: 3, projects: ["eventhub"] },
-            { name: "MongoDB", level: 4, projects: ["eventhub"] },
+            { name: "Node.js", level: 4, projects: ["ergrid", "eventhub", "sentinelai"] },
+            { name: "Express", level: 3, projects: ["eventhub", "sentinelai"] },
+            { name: "MongoDB", level: 4, projects: ["eventhub", "sentinelai"] },
             { name: "SQL", level: 3, projects: ["ergrid"] },
-            { name: "REST APIs", level: 4, projects: ["ergrid", "eventhub"] },
+            { name: "REST APIs", level: 4, projects: ["ergrid", "eventhub", "sentinelai"] },
         ],
     },
     {
@@ -338,8 +338,8 @@ export const skillDomains: SkillDomain[] = [
         skills: [
             { name: "Arduino / ESP32", level: 3, projects: ["prosthetic-arm", "smart-shelter"] },
             { name: "IoT / MQTT", level: 3, projects: ["smart-shelter"] },
-            { name: "Machine Learning", level: 2, projects: [], learning: true },
-            { name: "Cybersecurity", level: 2, projects: [], learning: true },
+            { name: "Machine Learning", level: 2, projects: ["sentinelai"] },
+            { name: "Cybersecurity", level: 2, projects: ["sentinelai"] },
         ],
     },
     {
@@ -348,7 +348,7 @@ export const skillDomains: SkillDomain[] = [
         hue: "#FFD48A",
         skills: [
             { name: "Figma", level: 4, projects: [] },
-            { name: "Git / GitHub", level: 4, projects: ["ergrid", "eventhub", "proposition-calculator"] },
+            { name: "Git / GitHub", level: 4, projects: ["ergrid", "eventhub", "proposition-calculator", "sentinelai"] },
             { name: "Adobe XD", level: 3, projects: [] },
             { name: "Responsive Design", level: 4, projects: ["eventhub"] },
         ],
