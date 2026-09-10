@@ -4,6 +4,7 @@ import "./globals.css";
 import SmoothScrollProvider from "@/components/providers/SmoothScrollProvider";
 import CustomCursor from "@/components/ui/CustomCursor";
 import PillNavbar from "@/components/ui/PillNavbar";
+import CommandPalette from "@/components/ui/CommandPalette";
 import SceneBackground from "@/components/3d/SceneBackground";
 import { profile } from "@/lib/data";
 
@@ -85,6 +86,7 @@ export default function RootLayout({
         <SceneBackground />
         <SmoothScrollProvider>
           <CustomCursor />
+          <CommandPalette />
           <PillNavbar />
           {children}
         </SmoothScrollProvider>

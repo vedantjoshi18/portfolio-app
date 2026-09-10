@@ -13,7 +13,7 @@ import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import {
     Home, User, Briefcase, Code, Linkedin, Github,
-    MessageSquare, Trophy, FileText,
+    MessageSquare, Trophy, FileText, Command,
 } from "lucide-react";
 import { profile } from "@/lib/data";
 
@@ -133,6 +133,20 @@ export default function PillNavbar() {
                     style={{ scaleY: progressScale }}
                     className="absolute left-0 top-0 h-full w-[2px] origin-top bg-gradient-to-b from-accent to-accent-indigo"
                 />
+
+                {/* Command menu trigger */}
+                <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new CustomEvent("open-command-palette"))}
+                    aria-label="Open Command Menu (Cmd+K)"
+                    className="text-accent-bright transition-colors hover:text-ink focus:outline-none"
+                >
+                    <DockItem mouseY={mouseY} name="Command Menu (Cmd+K)">
+                        <Command className="h-5 w-5" />
+                    </DockItem>
+                </button>
+
+                <div className="my-1 h-px w-8 bg-glass-border" />
 
                 {NAV_LINKS.map((link) => (
                     <Link

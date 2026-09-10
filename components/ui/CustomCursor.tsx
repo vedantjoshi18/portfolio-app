@@ -130,36 +130,19 @@ export default function CustomCursor() {
     return (
         <motion.div
             aria-hidden="true"
-            className="pointer-events-none fixed left-0 top-0 z-[95] h-8 w-8"
+            className="pointer-events-none fixed left-0 top-0 z-[95] h-8 w-8 rounded-full border border-white mix-blend-difference"
             style={{ x: cursorXSpring, y: cursorYSpring }}
             animate={{
                 scale: isHovered ? 2.5 : 1,
+                backgroundColor: isHovered ? "rgba(255, 255, 255, 1)" : "rgba(255, 255, 255, 0)",
             }}
             transition={{ type: "spring", stiffness: 500, damping: 28 }}
         >
-            {/* Preserved original cursor circle with invert blend and hover fill */}
-            <motion.div
-                className="absolute inset-0 rounded-full border border-white mix-blend-difference"
-                animate={{
-                    backgroundColor: isHovered ? "rgba(255, 255, 255, 1)" : "rgba(255, 255, 255, 0)",
-                }}
-                transition={{ type: "spring", stiffness: 500, damping: 28 }}
-            />
-
-            {/* Approach 2: Flush Perimeter Scroll Progress Ring (0px gap, traces the circle's exact edge) */}
+            {/* Flush Perimeter Scroll Progress Ring */}
             <svg
-                className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+                className="pointer-events-none absolute -inset-[1px] h-[calc(100%+2px)] w-[calc(100%+2px)] -rotate-90 overflow-visible"
                 viewBox="0 0 32 32"
             >
-                {/* Faint unfilled guide track along the perimeter */}
-                <circle
-                    cx="16"
-                    cy="16"
-                    r={RADIUS}
-                    fill="none"
-                    stroke="rgba(125, 177, 255, 0.15)"
-                    strokeWidth="1.5"
-                />
                 {/* Active progress stroke */}
                 <circle
                     ref={progressCircleRef}
