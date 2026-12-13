@@ -1,0 +1,57 @@
+% Layout inspired by Jake Gutierrez's Jake's Resume on Overleaf (MIT).
+\documentclass[letterpaper,11pt]{article}
+\usepackage[hidelinks]{hyperref}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pagestyle{empty}
+\setlength{\oddsidemargin}{-.5in}
+\setlength{\textwidth}{7.5in}
+\setlength{\topmargin}{-.5in}
+\setlength{\headheight}{0pt}
+\setlength{\headsep}{0pt}
+\setlength{\textheight}{10in}
+\setlength{\parindent}{0pt}
+\linespread{1.085}\raggedright
+\newcommand{\blocktitle}[1]{\par\vspace{16pt}{\large\scshape #1\par}\vspace{2pt}\hrule\vspace{6pt}}
+\newcommand{\rowentry}[2]{\par\hspace*{10pt}#1\hfill #2\hspace*{10pt}\par}
+\newcommand{\entry}[4]{\rowentry{\textbf{#1}}{#2}{\small\itshape\rowentry{#3}{#4}}}
+\newcommand{\project}[3]{{\small\rowentry{\textbf{#1} $|$ \emph{#2}}{#3}}}
+\newcommand{\point}[1]{\par\begingroup\small\leftskip=36pt\rightskip=10pt\vspace{5pt}\noindent\llap{\scriptsize$\bullet$\quad}#1\par\endgroup}
+\begin{document}
+{\centering
+{\Huge\scshape Vedant Joshi\par}\vspace{5pt}
+\small +91 96061 57692 $|$
+\href{mailto:vedantjosh5@gmail.com}{\underline{vedantjosh5@gmail.com}} $|$
+\href{https://www.linkedin.com/in/vedant-joshi-1237b8315/}{\underline{linkedin.com/in/vedant-joshi-1237b8315}} $|$
+\href{https://github.com/vedantjoshi18}{\underline{github.com/vedantjoshi18}}\par}
+\blocktitle{Education}
+\entry{Christ University}{Bangalore, India}{B.Tech in Computer Science, Artificial Intelligence and Machine Learning}{2024 -- Expected 2028}
+\point{Cybersecurity honors track with an elective in Digital Video Technologies.}
+\blocktitle{Experience}
+\entry{Frontend Developer Intern}{Apr 2026 -- May 2026}{Nevark Technologies LLP}{}
+\point{Built two Flutter apps with Provider and GoRouter. Agency staff could assign vehicles and drivers to shipments, and drivers could accept jobs and record proof of delivery.}
+\point{Integrated Google Maps and Geolocator so dispatchers could track trucks without calling drivers for updates.}
+\point{Replaced free-text vehicle entries with a five-level selector that narrows options from category to model variant.}
+\point{Worked with backend engineers to connect both apps to REST APIs and implement one-time password sign-in, JWT sessions, and role-based navigation.}
+\vspace{11pt}
+\entry{Executive Committee Member}{2025 -- Present}{IEEE Computer Society}{Christ University}
+\point{Plan and run campus technical events where student developers share skills and learn from one another.}
+\blocktitle{Projects}
+\project{ERGrid}{Next.js, TypeScript, Node.js, Socket.IO, PostgreSQL}{2026}
+\point{Built a hospital ranking system for emergency dispatch that weighs ER and ICU capacity, specialist availability, and blood inventory when matching patients to hospitals.}
+\point{Used Socket.IO to synchronize resource updates across five dashboards and integrated OSRM to reroute ambulances around road closures.}
+\vspace{11pt}
+\project{\href{https://github.com/vedantjoshi18/SentinelAI}{SentinelAI}}{Python, FastAPI, scikit-learn, React, Docker}{2026}
+\point{Built a web application firewall combining signature matching, a character-level TF-IDF classifier for request payloads, and an Isolation Forest for unusual traffic patterns.}
+\point{Designed the scoring logic to preserve high-confidence threat alerts during periods of heavy normal traffic. Built a React dashboard for reviewing flagged requests.}
+\vspace{11pt}
+\project{\href{https://github.com/vedantjoshi18/event-management-app}{EventHub}}{Angular, TypeScript, Express, MongoDB}{2025}
+\point{Built an Angular event directory where students browse by club or department, book events, and review their booking history.}
+\point{Linked events to organizer groups in MongoDB and implemented role checks on Express routes for managing users, events, and groups.}
+\blocktitle{Technical Skills}
+{\small\leftskip=10pt
+\textbf{Languages}: TypeScript, JavaScript, Python, Dart, SQL, C++, Java, C\\
+\textbf{Frameworks and Libraries}: React, Next.js, Flutter, Express, FastAPI, Socket.IO, Tailwind CSS, scikit-learn\\
+\textbf{Databases and Tools}: PostgreSQL, MongoDB, Prisma, Node.js, Docker, Git, GitHub, Figma\par}
+\end{document}
+

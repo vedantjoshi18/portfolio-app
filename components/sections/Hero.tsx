@@ -1,51 +1,16 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowRight, ArrowDown, FileText } from "lucide-react";
 import MagneticButton from "@/components/ui/MagneticButton";
 import { profile, heroStats, heroTech } from "@/lib/data";
-import { EASE, lineReveal, reveal, revealStagger } from "@/lib/motion";
-
-/** Rotates through focus areas with a crossfade + blur. */
-function RotatingFocus() {
-    const [index, setIndex] = useState(0);
-
-    useEffect(() => {
-        const id = setInterval(
-            () => setIndex((i) => (i + 1) % profile.focusAreas.length),
-            2800,
-        );
-        return () => clearInterval(id);
-    }, []);
-
-    return (
-        <span className="relative inline-grid">
-            {/* Invisible sizer — reserves width of the longest phrase */}
-            <span className="invisible col-start-1 row-start-1 whitespace-nowrap">
-                {profile.focusAreas.reduce((a, b) => (a.length >= b.length ? a : b), "")}
-            </span>
-            <AnimatePresence mode="wait">
-                <motion.span
-                    key={index}
-                    initial={{ opacity: 0, filter: "blur(8px)" }}
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, filter: "blur(8px)" }}
-                    transition={{ duration: 0.4, ease: EASE }}
-                    className="col-start-1 row-start-1 whitespace-nowrap text-ink"
-                >
-                    {profile.focusAreas[index]}
-                </motion.span>
-            </AnimatePresence>
-        </span>
-    );
-}
+import { lineReveal, reveal, revealStagger } from "@/lib/motion";
 
 export default function Hero() {
     return (
         <section
             id="home"
-            className="relative flex min-h-screen flex-col justify-center overflow-hidden px-6 md:px-16 lg:px-24"
+            className="relative flex min-h-svh py-14 flex-col justify-center overflow-hidden px-6 md:px-16 lg:px-24"
         >
             {/* Ambient wash — one blue family only */}
             <div className="absolute inset-0 -z-10 aurora" />
@@ -54,7 +19,7 @@ export default function Hero() {
 
             <motion.div
                 variants={revealStagger(0.12, 0.15)}
-                initial="hidden"
+                initial={false}
                 animate="show"
                 className="mx-auto w-full max-w-6xl"
             >
@@ -74,7 +39,7 @@ export default function Hero() {
 
                 {/* Telemetry eyebrow */}
                 <motion.p variants={reveal} className="eyebrow mb-6">
-                    [ {profile.education.degree} · {profile.education.honors} · {profile.education.elective} ]
+                    B.Tech CS · Christ University · 2028
                 </motion.p>
 
                 {/* Masked-line display headline */}
@@ -99,26 +64,25 @@ export default function Hero() {
                     variants={reveal}
                     className="mb-4 max-w-2xl text-xl leading-relaxed text-ink-dim md:text-2xl"
                 >
-                    I design and ship <RotatingFocus /> — from the database schema to the last easing curve.
+                    Full-stack developer building real-time systems and AI tools.
                 </motion.p>
 
-                <motion.p variants={reveal} className="mb-10 max-w-xl text-base leading-relaxed text-ink-mute">
-                    Engineering student at {profile.education.institution} who treats every project
-                    like a product: real users, real constraints, owned end to end.
+                <motion.p variants={reveal} className="mb-10 max-w-xl text-base leading-relaxed text-ink-dim">
+                    At Nevark Technologies, I built two Flutter apps for assigning shipments and tracking deliveries.
                 </motion.p>
 
                 {/* CTA hierarchy */}
                 <motion.div variants={reveal} className="mb-14 flex flex-wrap items-center gap-4">
                     <a href="#projects" aria-label="View selected projects">
-                        <MagneticButton className="group relative overflow-hidden rounded-full bg-ink px-8 py-4 font-medium text-black transition-transform hover:scale-[1.03]">
+                        <MagneticButton className="group relative overflow-hidden rounded-full bg-ink px-5 py-3 md:px-8 md:py-4 font-medium text-black transition-transform hover:scale-[1.03]">
                             <span className="relative z-10 flex items-center gap-2">
-                                View the work
+                                View projects
                                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                             </span>
                         </MagneticButton>
                     </a>
                     <a href={profile.resumeUrl} download aria-label="Download resume as PDF">
-                        <MagneticButton className="rounded-full border border-glass-border bg-glass-bg px-8 py-4 font-medium text-ink backdrop-blur-sm transition-colors hover:bg-white/10">
+                        <MagneticButton className="rounded-full border border-glass-border bg-glass-bg px-5 py-3 md:px-8 md:py-4 font-medium text-ink backdrop-blur-sm transition-colors hover:bg-white/10">
                             <span className="flex items-center gap-2">
                                 <FileText className="h-4 w-4" />
                                 Resume
@@ -129,7 +93,7 @@ export default function Hero() {
                         href="#contact"
                         className="px-2 py-4 font-mono text-sm text-ink-mute underline-offset-4 transition-colors hover:text-accent-bright hover:underline"
                     >
-                        or say hello →
+                        Contact me →
                     </a>
                 </motion.div>
 
@@ -138,7 +102,7 @@ export default function Hero() {
                     variants={reveal}
                     className="flex flex-wrap items-end justify-between gap-8 border-t border-glass-border pt-8"
                 >
-                    <div className="flex flex-wrap gap-10">
+                    <div className="flex flex-wrap gap-5 md:gap-10">
                         {heroStats.map((stat) => (
                             <div key={stat.label}>
                                 <p className="display text-3xl text-ink">{stat.value}</p>
@@ -167,12 +131,12 @@ export default function Hero() {
 
             {/* Scroll cue */}
             <motion.a
-                href="#about"
-                aria-label="Scroll to about section"
+                href="#projects"
+                aria-label="Scroll to projects"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ delay: 1.8, duration: 0.8 }}
-                className="absolute bottom-8 left-1/2 -translate-x-1/2 text-ink-mute transition-colors hover:text-ink"
+                className="hidden lg:block absolute bottom-8 left-1/2 -translate-x-1/2 text-ink-mute transition-colors hover:text-ink"
             >
                 <motion.span
                     animate={{ y: [0, 6, 0] }}

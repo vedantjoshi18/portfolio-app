@@ -22,7 +22,7 @@ const ICONS: Record<Achievement["icon"], LucideIcon> = {
 
 export default function Achievements() {
     return (
-        <section id="achievements" className="mx-auto max-w-6xl px-6 py-32 md:px-10">
+        <section id="achievements" className="mx-auto max-w-6xl px-6 py-16 md:py-32 md:px-10">
             <SectionHeading
                 index="05"
                 id="achievements"

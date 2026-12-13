@@ -48,13 +48,13 @@ export default function ProjectCard({ project, onOpen }: ProjectCardProps) {
         >
             {/* Visual */}
             <div style={{ transform: "translateZ(40px)" }} className="absolute inset-0">
-                <Image
+                {project.image && <Image
                     src={project.image}
                     alt={`${project.title} — ${project.category}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
                     className="object-cover opacity-50 transition-all duration-700 group-hover:scale-105 group-hover:opacity-35"
-                />
+                />}
             </div>
 
             {/* Index + year telemetry */}

@@ -19,9 +19,10 @@ import { profile } from "@/lib/data";
 
 const NAV_LINKS = [
     { id: "home", name: "Home", icon: Home },
-    { id: "about", name: "About", icon: User },
     { id: "projects", name: "Projects", icon: Briefcase },
+    { id: "experience", name: "Experience", icon: Briefcase },
     { id: "skills", name: "Skills", icon: Code },
+    { id: "about", name: "About", icon: User },
     { id: "achievements", name: "Achievements", icon: Trophy },
     { id: "contact", name: "Contact", icon: MessageSquare },
 ] as const;
@@ -112,6 +113,12 @@ export default function PillNavbar() {
     ];
 
     return (
+        <>
+        <nav aria-label="Mobile" className="fixed inset-x-0 bottom-0 z-50 flex justify-evenly border-t border-glass-border bg-black/95 pb-[env(safe-area-inset-bottom)] text-xs lg:hidden">
+            {NAV_LINKS.filter(({ id }) => ["home", "projects", "experience", "contact"].includes(id)).map(({ id, name }) => (
+                <a key={id} href={`#${id}`} className="px-2 py-4" aria-current={activeSection === id ? "location" : undefined}>{name}</a>
+            ))}
+        </nav>
         <motion.nav
             aria-label="Primary"
             variants={{
@@ -120,7 +127,7 @@ export default function PillNavbar() {
             }}
             animate={hidden ? "hidden" : "visible"}
             transition={{ duration: 0.35, ease: "easeInOut" }}
-            className="pointer-events-none fixed right-4 top-1/2 z-50 -translate-y-1/2 md:right-6"
+            className="pointer-events-none hidden lg:block fixed right-4 top-1/2 z-50 -translate-y-1/2 md:right-6"
         >
             <motion.div
                 onMouseMove={(e) => mouseY.set(e.clientY)}
@@ -184,5 +191,6 @@ export default function PillNavbar() {
                 ))}
             </motion.div>
         </motion.nav>
+        </>
     );
 }

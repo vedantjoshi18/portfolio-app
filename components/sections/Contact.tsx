@@ -183,7 +183,7 @@ export default function Contact() {
     };
 
     return (
-        <section id="contact" className="mx-auto max-w-6xl px-6 py-32 md:px-10">
+        <section id="contact" className="mx-auto max-w-6xl px-6 py-16 md:py-32 md:px-10">
             <SectionHeading
                 index="07"
                 id="contact"

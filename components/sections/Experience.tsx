@@ -100,15 +100,15 @@ function TimelineNode({
 }
 
 export default function Experience() {
-    const [expandedId, setExpandedId] = useState<string | null>(null);
+    const [expandedId, setExpandedId] = useState<string | null>("nevark");
 
     return (
-        <section id="experience" className="mx-auto max-w-4xl px-6 py-32 md:px-10">
+        <section id="experience" className="mx-auto max-w-4xl px-6 py-16 md:py-32 md:px-10">
             <SectionHeading
-                index="04"
+                index="02"
                 id="experience"
-                title="Where I show up."
-                lede="Leadership and community roles that taught me to run things — teams, events, rooms full of people."
+                title="Experience."
+                lede="My frontend internship at Nevark Technologies and leadership roles at Christ University."
             />
 
             <motion.div

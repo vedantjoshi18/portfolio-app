@@ -15,12 +15,12 @@ export default function Projects() {
     const otherProjects = projects.filter((p) => !p.flagship);
 
     return (
-        <section id="projects" className="mx-auto max-w-7xl px-6 py-32 md:px-10">
+        <section id="projects" className="mx-auto max-w-7xl px-6 py-16 md:py-32 md:px-10">
             <SectionHeading
-                index="02"
+                index="01"
                 id="projects"
                 title="Selected work."
-                lede="Featured systems and engineering builds. Each one framed the way it was built: a problem, a system, a result. Open any card for the full case study."
+                lede="Explore a dispatch simulation, inspect a security dashboard, or open a case study for the engineering decisions behind each project."
             />
 
             {/* Flagship Showcase — ERGrid & SentinelAI */}

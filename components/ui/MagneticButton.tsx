@@ -6,14 +6,13 @@ import { motion } from "framer-motion";
 interface MagneticButtonProps {
     children: React.ReactNode;
     className?: string;
-    onClick?: () => void;
 }
 
-export default function MagneticButton({ children, className = "", onClick }: MagneticButtonProps) {
-    const ref = useRef<HTMLButtonElement>(null);
+export default function MagneticButton({ children, className = "" }: MagneticButtonProps) {
+    const ref = useRef<HTMLSpanElement>(null);
     const [position, setPosition] = useState({ x: 0, y: 0 });
 
-    const handleMouseMove = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const handleMouseMove = (e: React.MouseEvent<HTMLSpanElement>) => {
         const { clientX, clientY } = e;
         const { left, top, width, height } = ref.current!.getBoundingClientRect();
         const x = clientX - (left + width / 2);
@@ -28,16 +27,15 @@ export default function MagneticButton({ children, className = "", onClick }: Ma
     const { x, y } = position;
 
     return (
-        <motion.button
+        <motion.span
             ref={ref}
-            className={`relative interactive ${className}`}
+            className={`relative inline-flex interactive ${className}`}
             onMouseMove={handleMouseMove}
             onMouseLeave={handleMouseLeave}
-            onClick={onClick}
             animate={{ x, y }}
             transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
         >
             {children}
-        </motion.button>
+        </motion.span>
     );
 }

@@ -132,7 +132,7 @@ export default function Skills() {
     };
 
     return (
-        <section id="skills" className="mx-auto max-w-6xl px-6 py-32 md:px-10">
+        <section id="skills" className="mx-auto max-w-6xl px-6 py-16 md:py-32 md:px-10">
             <SectionHeading
                 index="03"
                 id="skills"

@@ -2,9 +2,6 @@
  * Single source of truth for all portfolio content.
  * Every section component reads from here — edit copy, projects,
  * and metrics in this file only, never inside components.
- *
- * NOTE: numbers marked with "≈" or in `metrics` arrays are conservative
- * estimates — replace them with your real figures as projects mature.
  */
 
 export const profile = {
@@ -40,18 +37,14 @@ export const profile = {
         githubUser: "vedantjoshi18",
         linkedin: "https://www.linkedin.com/in/vedant-joshi-1237b8315/",
     },
-    siteUrl: "https://vedantjoshi.dev", // update when deployed
+    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL : "https://vedantjoshi.dev"),
 } as const;
 
 /* ------------------------------------------------------------------ */
 /* Hero                                                                */
 /* ------------------------------------------------------------------ */
 
-export const heroStats = [
-    { value: "11+", label: "Projects shipped", detail: "web, mobile, IoT & robotics" },
-    { value: "5", label: "Domains", detail: "web · AI/ML · IoT · security · video" },
-    { value: "6", label: "Leadership roles", detail: "clubs, teams & community" },
-] as const;
+
 
 export const heroTech = ["TypeScript", "Next.js", "Socket.IO", "Python", "Three.js"] as const;
 
@@ -117,7 +110,8 @@ export interface Project {
     tagline: string;
     category: string;
     year: string;
-    image: string;
+    image?: string;
+    screenshots?: { src: string; label: string }[];
     summary: string;
     longDescription: string;
     keyFeatures: string[];
@@ -129,7 +123,6 @@ export interface Project {
     problem: string;
     solution: string;
     impact: string;
-    metrics: { value: string; label: string }[];
     stack: string[];
     tags: string[];
     lessons: string;
@@ -142,24 +135,32 @@ export interface Project {
 export const projects: Project[] = [
     {
         id: "ergrid",
+        image: "/ergrid.png",
+        screenshots: [
+            { src: "/ergrid-dispatch.webp", label: "Dispatch" },
+            { src: "/ergrid-triage.webp", label: "Triage" },
+            { src: "/ergrid-blood.webp", label: "Blood bank" },
+            { src: "/ergrid-admin.webp", label: "Admin" },
+            { src: "/ergrid-ambulance.webp", label: "Ambulance" },
+            { src: "/ergrid-login.webp", label: "Sign in" },
+        ],
         index: "001",
         title: "ERGrid",
-        tagline: "City-wide real-time healthcare & emergency dispatch intelligence network",
+        tagline: "A dispatch prototype that compares hospital resources and travel routes",
         category: "Full-Stack · Real-Time · Healthcare",
         year: "2026",
-        image: "https://images.unsplash.com/photo-1516549655169-df83a0774514?q=80&w=2670&auto=format&fit=crop",
-        summary: "A real-time, city-wide healthcare coordination platform that transforms isolated hospitals into a collaborative, intelligence-driven emergency response network.",
-        longDescription: "ERGrid replaces the default 'nearest hospital' heuristic with a real-time, multi-factor clinical routing engine. It ingests live operational telemetry — ER/ICU capacity, specialist on-call status, blood inventory — from every hospital on the network and scores clinical suitability in under 100 milliseconds. Socket.IO WebSockets keep all five role-based dashboards (Dispatcher, Triage, Ambulance, Blood Bank, Admin) in perfect lock-step sync. The OSRM engine handles turn-by-turn street routing for ambulances with live re-routing on road closures.",
+        summary: "Dispatchers can compare capacity and staffing before selecting a destination.",
+        longDescription: "I built ERGrid to explore a dispatch problem. The nearest hospital may have no available beds. The prototype combines hospital updates with street routes and gives dispatchers, ambulance crews and hospital staff a shared view of each case.",
         keyFeatures: [
             "Live multi-actor synchronization across 5 role-based dashboards via Socket.IO WebSockets",
             "Dynamic clinical routing engine evaluating ER/ICU capacity, specialist presence, and blood inventory",
             "Turn-by-turn emergency vehicle navigation powered by OSRM street network engine with live ETA",
-            "Structured hospital triage intake and digital handoff protocol eliminating diversion delays",
+            "Structured hospital triage intake and digital handoff protocol",
             "Real-time blood product and oxygen inventory tracking across the city hospital network",
         ],
         highlights: [
-            { icon: "activity", title: "Real-Time City Network", desc: "Bi-directional Socket.IO telemetry connecting dispatchers, ambulances, and hospitals in perfect sync." },
-            { icon: "brain", title: "Intelligent Clinical Routing", desc: "Multi-factor algorithm scoring clinical suitability across the entire city network within <100ms." },
+            { icon: "activity", title: "Real-Time City Network", desc: "Bi-directional Socket.IO telemetry connecting dispatchers, ambulances, and hospitals." },
+            { icon: "brain", title: "Intelligent Clinical Routing", desc: "Multi-factor algorithm scoring clinical suitability using available hospital resources." },
             { icon: "map-pin", title: "OSRM Street Routing", desc: "Turn-by-turn emergency navigation with real-world road network topologies and live re-routing." },
             { icon: "layers", title: "5 Role-Specific Dashboards", desc: "Purpose-built operational views for dispatchers, triage doctors, ambulance drivers, blood bank staff, and admins." },
             { icon: "database", title: "Live Resource Monitoring", desc: "Real-time tracking of blood products, oxygen tanks, and ICU bed availability city-wide." },
@@ -185,18 +186,12 @@ export const projects: Project[] = [
             { layer: "Infrastructure", tech: "Docker Containerization" },
         ],
         architectureLabel: "System Architecture",
-        problem: "Emergency response systems route ambulances to the nearest hospital by default — only to find no ICU beds, no specialist on call, or a depleted blood bank. This causes deadly diversion delays and chaotic ER bottlenecks.",
-        solution: "ERGrid evaluates live operational data across the entire city network — ER/ICU capacity, specialist availability, blood inventory — to recommend the most clinically suitable destination within milliseconds. Socket.IO-powered dashboards keep dispatchers, hospitals, and ambulances in perfect sync.",
-        impact: "End-to-end emergency coordination loop: case creation → explainable routing recommendations → triage handoff → ambulance tracking — all in real time, across five role-based dashboards.",
-        metrics: [
-            { value: "5 dashboards", label: "dispatcher · triage · ambulance · blood bank · admin" },
-            { value: "Real-time", label: "Socket.IO sync across all actors" },
-            { value: "< 100ms", label: "routing recommendation latency" },
-            { value: "OSRM", label: "turn-by-turn street routing" },
-        ],
+        problem: "Distance alone leaves out staffing, available beds and blood inventory.",
+        solution: "I separated hospital ranking from navigation. Socket.IO carries resource updates while OSRM calculates routes.",
+        impact: "Dispatchers can compare destinations and share a selected route with the ambulance team.",
         stack: ["Next.js 15", "React 19", "TypeScript", "Node.js", "Socket.IO", "Prisma", "PostgreSQL", "Tailwind CSS", "Leaflet", "Docker"],
         tags: ["Full-Stack", "Real-Time", "Healthcare", "Socket.IO", "OSRM", "PostgreSQL", "Docker"],
-        lessons: "Building for multiple simultaneous user roles in a real-time system taught me that the hardest problem isn't the algorithm — it's keeping every actor's state consistent while the world changes under them.",
+        lessons: "Separating resource updates from route calculations makes it easier to tell when a change requires a new route.",
         links: { github: "https://github.com/vedantjoshi18/ERGrid" },
         featured: true,
         flagship: true,
@@ -204,33 +199,33 @@ export const projects: Project[] = [
     },
     {
         id: "sentinelai",
+        image: "/sentinelai.png",
+        screenshots: [
+            { src: "/sentinelai-threats.webp", label: "Threat feed" },
+            { src: "/sentinelai-analytics.webp", label: "Analytics" },
+            { src: "/sentinelai-system.webp", label: "System health" },
+            { src: "/sentinelai-settings.webp", label: "Settings" },
+        ],
         index: "002",
         title: "SentinelAI",
-        tagline: "Portfolio-grade hybrid WAF, NLP threat detection & behavioral anomaly engine",
+        tagline: "A security dashboard for reviewing flagged web requests",
         category: "Cyber Security · AI/ML",
         year: "2026",
-        image: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b?q=80&w=2670&auto=format&fit=crop",
-        summary: "A portfolio-grade application security and intrusion detection platform combining deterministic WAF rules, character-level TF-IDF NLP machine learning, unsupervised behavioral anomaly detection, and a dynamic risk engine with non-dilution risk floors.",
-        longDescription: "SentinelAI solves the two failure modes of modern WAFs: static signatures that polyglot payloads bypass, and ML systems that dilute lethal attack signals against benign background telemetry. The solution is a mathematically enforced defense-in-depth pipeline — 24 compiled regex signatures handle sub-millisecond deterministic matching, a character n-gram TF-IDF classifier achieves 99.86% accuracy on complex payloads, and a sliding-window Isolation Forest catches behavioral anomalies in 6.34 µs. A non-dilution risk floor guarantees that high-confidence threat signals always trigger HTTP 403, regardless of surrounding traffic.",
+        summary: "A web application firewall with a React dashboard for investigating alerts.",
+        longDescription: "I built SentinelAI to make flagged requests easier to investigate. The dashboard brings request details, model scores and incident history together so an analyst can review the evidence behind an alert.",
         keyFeatures: [
-            "Multi-tier defense-in-depth pipeline combining deterministic WAF signatures with NLP machine learning",
-            "Character-level n-gram TF-IDF classifier — 99.86% accuracy across SQLi, XSS, and path traversal attacks",
-            "Sliding-window Isolation Forest behavioral anomaly detection with 6.34 µs inference latency",
-            "Mathematically enforced non-dilution risk floor guaranteeing HTTP 403 blocks on confirmed exploits",
-            "Real-time dark cyber SOC dashboard with automated incident triage and forensic views",
-            "Interactive Threat Sandbox for live adversarial payload evaluation and confidence score inspection",
+            "Request classification with character-level TF-IDF features",
+            "Traffic anomaly detection with Isolation Forest",
+            "Incident history and request inspection in a React dashboard",
         ],
         highlights: [
-            { icon: "brain", title: "Character-Level TF-IDF NLP", desc: "99.86% accuracy classifying complex and polyglot attack payloads across SQLi, XSS, and path traversal." },
-            { icon: "cpu", title: "Ultra-Fast Anomaly Detection", desc: "6.34 µs Isolation Forest inference for sliding-window behavioral anomaly scoring." },
-            { icon: "shield", title: "Non-Dilution Risk Floor", desc: "High-confidence threat signals are mathematically enforced to override benign background noise." },
-            { icon: "code", title: "24 Deterministic Signatures", desc: "Compiled regex rules enabling sub-millisecond pattern matching before any ML overhead." },
-            { icon: "activity", title: "Dark Cyber SOC Dashboard", desc: "Real-time threat telemetry, automated incident triage queues, and forensic payload inspection." },
-            { icon: "sparkles", title: "159/159 Test Verification", desc: "100% passing automated test suite across all Dockerized microservices and detection tiers." },
+            { icon: "brain", title: "Request classification", desc: "A scikit-learn model analyzes character patterns in request text." },
+            { icon: "activity", title: "Traffic trends", desc: "Charts put individual alerts in the context of recent traffic." },
+            { icon: "layers", title: "Incident review", desc: "Analysts can inspect flagged requests and review their status." },
         ],
         pipeline: [
             "HTTP Request Ingestion",
-            "Deterministic Regex WAF (24 Rules)",
+            "Deterministic Regex WAF",
             "Character n-gram Vectorizer",
             "TF-IDF NLP Classifier",
             "Behavioral Isolation Forest",
@@ -242,25 +237,19 @@ export const projects: Project[] = [
         architecture: [
             { layer: "SOC Dashboard & Sandbox", tech: "React 18 + Tailwind CSS + Vite" },
             { layer: "API Gateway", tech: "FastAPI + Pydantic" },
-            { layer: "Deterministic Defense", tech: "Compiled Regex Engine (24 Signatures)" },
+            { layer: "Deterministic Defense", tech: "Compiled Regex Engine" },
             { layer: "NLP Machine Learning", tech: "scikit-learn TF-IDF Classifier" },
-            { layer: "Anomaly Detection", tech: "Isolation Forest (6.34 µs inference)" },
+            { layer: "Anomaly Detection", tech: "Isolation Forest" },
             { layer: "Telemetry & Storage", tech: "MongoDB + Express Microservice" },
             { layer: "Deployment", tech: "Dockerized Microservices" },
         ],
         architectureLabel: "Detection Architecture",
-        problem: "Traditional WAFs rely on static regex signatures easily bypassed by polyglot payloads and encoding schemes, while pure machine learning systems suffer from risk dilution — averaging lethal injection attacks against normal background telemetry.",
-        solution: "Engineered a defense-in-depth pipeline: 24 compiled regex signatures for sub-millisecond pattern matching, a character n-gram TF-IDF classifier (99.86% accuracy), sliding-window Isolation Forest anomaly detection (6.34 µs inference), and mathematically enforced risk floors guaranteeing HTTP 403 blocks on confirmed exploits.",
-        impact: "Full intrusion detection lifecycle with zero-bypass threat blocking, real-time dark cyber SOC dashboard, automated incident triage, interactive threat sandbox, and 159/159 passing automated test cases across Dockerized microservices.",
-        metrics: [
-            { value: "99.86%", label: "NLP model accuracy & F1" },
-            { value: "6.34 µs", label: "Isolation Forest inference" },
-            { value: "24 rules", label: "deterministic WAF signatures" },
-            { value: "159/159", label: "passing test cases (100%)" },
-        ],
+        problem: "An alert count alone gives an analyst little context for deciding which request to investigate.",
+        solution: "I connected a React dashboard to Python and Node.js services that record request classifications and traffic patterns.",
+        impact: "An analyst can move from a traffic overview to individual incidents and inspect the associated request.",
         stack: ["Python", "FastAPI", "React 18", "scikit-learn", "Node.js", "Express", "MongoDB", "Tailwind CSS", "Docker"],
         tags: ["Cybersecurity", "AI/ML", "WAF", "FastAPI", "scikit-learn", "Docker", "NLP", "Intrusion Detection"],
-        lessons: "Designing a multi-tiered security engine taught me that defense-in-depth is mathematical: high-confidence threat signals must never be averaged away by peripheral benign activity, leading to our non-dilution risk floor architecture.",
+        lessons: "Keeping model scores separate from incident status makes it easier to explain what the model observed and what the analyst decided.",
         links: { github: "https://github.com/vedantjoshi18/SentinelAI" },
         featured: true,
         flagship: true,
@@ -270,52 +259,35 @@ export const projects: Project[] = [
         id: "eventhub",
         index: "003",
         title: "EventHub",
-        tagline: "Unified university event lifecycle, ticketing & live student communication platform",
+        tagline: "Campus event discovery and booking",
         category: "Full-Stack Platform",
         year: "2025",
-        image: "/eventhub-dashboard.jpg",
-        summary: "End-to-end event management for university fests — registration, attendance, and real-time organizer↔student communication in one place.",
-        longDescription: "EventHub replaced three disconnected tools — spreadsheets, WhatsApp groups, and paper attendance — with a single cohesive platform. Organizers create events, set capacity caps, and publish live announcements from a role-specific dashboard. Students discover, RSVP, and receive dynamic QR-code tickets they scan at entry. The system handles the full lifecycle: from event creation through check-in to post-event analytics, without a single spreadsheet.",
+        image: "/eventhub.png",
+        summary: "Students browse events by club or department and keep track of bookings in one account.",
+        longDescription: "I built the student and admin views around the same event records. Students can follow an organizer from a listing to its event feed. Administrators manage the groups and events that populate those feeds.",
         keyFeatures: [
-            "Consolidated event discovery, registration, and attendance tracking in one platform",
-            "QR-code dynamic ticket generation and gate-check scanner eliminating manual paper logs",
-            "Real-time organizer-to-student announcements and emergency broadcast messaging",
-            "Role-based authorization separating student attendees, club organizers, and faculty supervisors",
+            "Browse events by category, club or department",
+            "Verify an email address and review booking history",
+            "Manage events, organizer groups and users through an admin dashboard",
         ],
         highlights: [
-            { icon: "layers", title: "Multi-Role Portals", desc: "Dedicated purpose-built interfaces for club organizers, student attendees, and faculty administrators." },
-            { icon: "activity", title: "Live Announcements", desc: "Instant push notifications and event broadcast alerts replacing WhatsApp group chaos." },
-            { icon: "shield", title: "JWT Role-Based Access", desc: "Granular permissions governing event approvals, ticket validations, and admin overrides." },
-            { icon: "database", title: "Scalable Event Modeling", desc: "MongoDB schema supporting RSVP waitlists, capacity caps, and multi-day event schedules." },
+            { icon: "layers", title: "Organizer pages", desc: "Each club or department has its own event feed." },
+            { icon: "shield", title: "Account access", desc: "Email verification and role checks separate student and administrator actions." },
         ],
-        pipeline: [
-            "Event Creation & Approval",
-            "Student Discovery & RSVP",
-            "QR Ticket Issuance",
-            "Live Broadcasts",
-            "Fast Gate Check-in",
-            "Post-Event Analytics",
-        ],
-        pipelineLabel: "Event Lifecycle Pipeline",
+        pipeline: ["Discover an event", "View organizer", "Verify account", "Book a place", "Review booking history"],
         architecture: [
-            { layer: "Client Interface", tech: "Next.js + React + Tailwind CSS" },
-            { layer: "Backend API", tech: "Node.js + RESTful Endpoints" },
-            { layer: "Authentication", tech: "Role-Based JWT & Sessions" },
-            { layer: "Database", tech: "MongoDB + Mongoose ODM" },
+            { layer: "Client", tech: "Angular + TypeScript" },
+            { layer: "API", tech: "Node.js + Express" },
+            { layer: "Authentication", tech: "JWT + refresh tokens" },
+            { layer: "Storage", tech: "MongoDB" },
         ],
-        architectureLabel: "System Architecture",
-        problem: "Campus events ran on spreadsheets, WhatsApp groups and paper attendance — organizers lost hours reconciling registrations and students missed updates.",
-        solution: "A single platform: role-based dashboards for organizers, one-tap registration and check-in for students, and live announcements — built on Next.js with MongoDB and REST APIs.",
-        impact: "Replaces three disconnected tools with one flow; registration-to-check-in handled without a single spreadsheet.",
-        metrics: [
-            { value: "1 platform", label: "replaced 3 ad-hoc tools" },
-            { value: "Real-time", label: "organizer ↔ student comms" },
-            { value: "Role-based", label: "access & dashboards" },
-        ],
-        stack: ["Next.js", "TypeScript", "MongoDB", "Node.js", "Tailwind CSS"],
-        tags: ["Full-Stack", "Education", "Next.js", "MongoDB", "JWT", "Real-Time"],
-        lessons: "Designing for two very different user roles taught me to treat information architecture as a first-class engineering problem.",
-        links: { github: "https://github.com/vedantjoshi18" },
+        problem: "Students need to find events by organizer without searching separate club and department calendars.",
+        solution: "I linked each event to an organizer group and used the group type to drive browsing and filtering.",
+        impact: "An event can appear in the campus directory and its organizer’s feed from a single record.",
+        stack: ["Angular", "TypeScript", "Express", "MongoDB", "Node.js"],
+        tags: ["Full-Stack", "Education", "Angular", "MongoDB", "JWT"],
+        lessons: "Modeling clubs and departments as two types of organizer let me reuse the same booking flow.",
+        links: { github: "https://github.com/vedantjoshi18/event-management-app" },
         featured: true,
         className: "md:col-span-2 md:row-span-1",
     },
@@ -326,18 +298,17 @@ export const projects: Project[] = [
         tagline: "Mobile-first fleet dispatch, consignment tracking & driver coordination platform",
         category: "Mobile · Flutter · Internship",
         year: "2026",
-        image: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?q=80&w=2670&auto=format&fit=crop",
         summary: "A dark-themed, mobile-first logistics workflow app built with Flutter during a 30-day internship at Nevark Technologies — covering consignment lifecycle, fleet management, driver coordination, and live GPS tracking.",
-        longDescription: "Delivered two production-quality Flutter applications — Agency and Driver — across 15+ screens in 30 days. The Agency app handles consignment creation, fleet allocation, and driver assignment. The Driver app handles job acceptance, GPS-tracked delivery, and proof of delivery. A hierarchical vehicle taxonomy (Category → OEM → Series → Model → Variant) replaced error-prone free-text fields. OTP authentication, JWT sessions, and role-based route guards secured both apps. Real-time GPS tracking via Google Maps SDK replaced phone-call ETAs.",
+        longDescription: "I built the Agency and Driver apps in Flutter during my internship. The Agency app handles consignment creation, fleet allocation, and driver assignment. The Driver app handles job acceptance, GPS-tracked delivery, and proof of delivery. A hierarchical vehicle taxonomy (Category → OEM → Series → Model → Variant) replaced error-prone free-text fields. OTP authentication, JWT sessions, and role-based route guards secured both apps. Real-time GPS tracking via Google Maps SDK replaced phone-call ETAs.",
         keyFeatures: [
-            "Two complete Flutter mobile apps (Agency Admin & Driver) delivered across 15+ screens in 30 days",
+            "Two complete Flutter mobile apps (Agency Admin & Driver)",
             "Real-time GPS vehicle tracking via Google Maps SDK with WebSocket-ready architecture",
-            "Hierarchical vehicle taxonomy (Category → OEM → Series → Model → Variant) eliminating input errors",
+            "Hierarchical vehicle taxonomy (Category → OEM → Series → Model → Variant) replacing free-text vehicle fields",
             "Strict form validation, OTP authentication flows, and JWT role-based route guards",
         ],
         highlights: [
             { icon: "map-pin", title: "Live GPS Telemetry", desc: "Google Maps SDK integration for real-time truck location tracking and ETA calculation." },
-            { icon: "layers", title: "2 Dedicated Mobile Frontends", desc: "Separate full-workflow apps for Agency operators and on-road Drivers, built in 30 days." },
+            { icon: "layers", title: "2 Dedicated Mobile Frontends", desc: "Separate full-workflow apps for Agency operators and on-road Drivers." },
             { icon: "database", title: "Hierarchical Fleet Taxonomy", desc: "Structured 5-level vehicle data models replacing error-prone free-text inputs." },
             { icon: "shield", title: "Secure Driver Auth", desc: "OTP verification, JWT session tokens, and route-level access guards on both apps." },
         ],
@@ -359,17 +330,11 @@ export const projects: Project[] = [
         architectureLabel: "Mobile & Cloud Architecture",
         problem: "Logistics operators juggled spreadsheets, phone calls, and separate apps to manage consignments, fleets, and driver assignments — leading to missed shipments, assignment errors, and zero real-time visibility.",
         solution: "Built two Flutter applications (Agency & Driver) with end-to-end workflows: auth with OTP verification, role-based onboarding, consignment creation and assignment, hierarchical vehicle taxonomy, fleet management, and live GPS tracking via Google Maps with WebSocket-ready architecture.",
-        impact: "Delivered production-ready frontends for both Agency and Driver roles — structured vehicle taxonomy replaced free-text inputs, live tracking replaced phone-based ETAs, and validation-heavy forms eliminated data entry errors.",
-        metrics: [
-            { value: "2 apps", label: "Agency & Driver frontends" },
-            { value: "30 days", label: "internship delivery timeline" },
-            { value: "15+ screens", label: "end-to-end workflow coverage" },
-            { value: "Live GPS", label: "real-time tracking integration" },
-        ],
+        impact: "Agency staff can track an assigned vehicle on a map while drivers record proof of delivery in a separate app.",
         stack: ["Flutter", "Dart", "Provider", "GoRouter", "Google Maps", "Geolocator", "WebSockets", "JWT Auth", "SharedPreferences", "REST APIs"],
         tags: ["Mobile", "Flutter", "Dart", "GPS", "Logistics", "Internship", "AWS"],
         lessons: "Working within a real company's development team taught me that shipping production software is as much about coordination, validation edge cases, and deployment constraints as it is about writing clean code.",
-        links: { github: "https://github.com/NevarkTechnologies/nevark-agency-app" },
+        links: {},
         featured: true,
         className: "md:col-span-2 md:row-span-1",
     },
@@ -380,9 +345,8 @@ export const projects: Project[] = [
         tagline: "Abstract syntax tree evaluation engine for discrete logic & boolean algebra",
         category: "Logic · Developer Tool",
         year: "2025",
-        image: "https://images.unsplash.com/photo-1635070041078-e363dbe005cb?q=80&w=2670&auto=format&fit=crop",
         summary: "An engine for evaluating logical propositions — truth tables, equivalence checking and boolean simplification for students and professionals.",
-        longDescription: "Rather than reach for a library, this project implements a complete propositional logic evaluation pipeline from scratch. A regex-based DFA tokenizer lexes arbitrary expression strings into tokens; a recursive descent parser builds an abstract syntax tree; the AST evaluator generates truth tables for all variable combinations; a separate simplification pass applies identity laws (De Morgan's, distributive, absorption) and outputs each step. The result is a tool that turns a 20-minute manual derivation into an instant, verifiable proof.",
+        longDescription: "Rather than reach for a library, this project implements a complete propositional logic evaluation pipeline from scratch. A regex-based DFA tokenizer lexes arbitrary expression strings into tokens; a recursive descent parser builds an abstract syntax tree; the AST evaluator generates truth tables for all variable combinations; a separate simplification pass applies identity laws (De Morgan's, distributive, absorption) and outputs each step.",
         keyFeatures: [
             "Custom lexical tokenizer and recursive descent parser for complex propositional logic expressions",
             "Automated truth table generator for arbitrary variable combinations and logical connectives",
@@ -413,15 +377,11 @@ export const projects: Project[] = [
         architectureLabel: "Parser & Evaluation Architecture",
         problem: "Working through propositional logic by hand is slow and error-prone; existing tools stop at truth tables.",
         solution: "A parser and evaluation engine that generates truth tables, checks equivalences and simplifies complex boolean expressions step by step.",
-        impact: "Turns a 20-minute manual derivation into an instant, verifiable result.",
-        metrics: [
-            { value: "Full parser", label: "arbitrary expressions" },
-            { value: "Step-wise", label: "simplification output" },
-        ],
+        impact: "Students can inspect each simplification step and compare truth values across all variable assignments.",
         stack: ["JavaScript", "Parsing", "Boolean Algebra", "HTML/CSS"],
         tags: ["Developer Tool", "Logic", "Parser", "AST", "Boolean Algebra", "JavaScript"],
         lessons: "Writing a real parser demystified how languages work — grammar first, then everything else becomes mechanical.",
-        links: { github: "https://github.com/vedantjoshi18" },
+        links: {},
         featured: false,
         className: "md:col-span-2 md:row-span-1",
     },
@@ -432,9 +392,8 @@ export const projects: Project[] = [
         tagline: "Affordable 3D-printed bionic arm powered by surface EMG bio-signal processing",
         category: "Robotics · Hardware",
         year: "2024",
-        image: "https://images.unsplash.com/photo-1581090464777-f3220bbe1b8b?q=80&w=2662&auto=format&fit=crop",
         summary: "A low-cost, 3D-printed functional prosthetic arm with EMG sensor integration for intuitive muscle-signal control.",
-        longDescription: "Commercial prosthetics cost tens of thousands of dollars and remain out of reach for most amputees in India. This project proves they don't have to. Surface EMG electrodes placed on the forearm pick up microvolt-level muscle action potentials. Analog bandpass filtering, full-wave rectification, and envelope detection condition the signal before the Arduino ADC samples it. A dynamic calibration threshold — set by the user's own muscle tension — triggers PWM outputs to high-torque servo motors. Synthetic tendons translate servo rotation into finger flexion. The entire chassis, forearm shell, and modular finger joints were parametrically designed in Fusion 360 and printed in PLA/PETG.",
+        longDescription: "Surface EMG electrodes placed on the forearm pick up microvolt-level muscle action potentials. Analog bandpass filtering, full-wave rectification, and envelope detection condition the signal before the Arduino ADC samples it. A dynamic calibration threshold — set by the user's own muscle tension — triggers PWM outputs to high-torque servo motors. Synthetic tendons translate servo rotation into finger flexion. The entire chassis, forearm shell, and modular finger joints were parametrically designed in Fusion 360 and printed in PLA/PETG.",
         keyFeatures: [
             "Differential surface EMG bio-electrode sensing capturing forearm muscle action potentials",
             "Analog signal conditioning pipeline: bandpass filtering, full-wave rectification, and envelope detection",
@@ -465,14 +424,9 @@ export const projects: Project[] = [
             { layer: "Physical Chassis", tech: "Parametric CAD (Fusion 360) & PLA 3D Printing" },
         ],
         architectureLabel: "Hardware Subsystems",
-        problem: "Commercial prosthetics are priced out of reach for most amputees in India; functional low-cost alternatives barely exist.",
+        problem: "The prototype needed to turn a noisy muscle signal into repeatable finger movement using accessible components.",
         solution: "Designed, 3D-printed and assembled a working arm driven by EMG signals — muscle activity maps to grip actuation through a calibrated analog signal conditioning and threshold detection pipeline.",
-        impact: "A working proof that functional prosthetics can be built at a small fraction of commercial cost.",
-        metrics: [
-            { value: "EMG", label: "muscle-signal control" },
-            { value: "3D-printed", label: "fully fabricated in-house" },
-            { value: "Low-cost", label: "vs. commercial devices" },
-        ],
+        impact: "The prototype translates a calibrated muscle signal into finger movement using servos and synthetic tendons.",
         stack: ["Arduino", "EMG Sensors", "C++", "3D Printing", "Servo Control", "Fusion 360"],
         tags: ["Robotics", "Hardware", "Embedded C++", "Arduino", "EMG", "Biomedical", "3D Printing"],
         lessons: "Hardware fails differently than software — tolerances, noise and physical wear forced me to design for graceful degradation at every stage of the signal chain.",
@@ -487,15 +441,14 @@ export const projects: Project[] = [
         tagline: "Autonomous IoT micro-environment monitoring & automated climate response system",
         category: "IoT · Automation",
         year: "2024",
-        image: "https://images.unsplash.com/photo-1515694346937-94d85e41e6f0?q=80&w=2598&auto=format&fit=crop",
         summary: "An IoT-enabled shelter that monitors environmental conditions and manages resources autonomously for sustainable living.",
-        longDescription: "Off-grid shelters require constant manual oversight of temperature, humidity, air quality, and security — impractical without automation. This system uses an ESP32 running FreeRTOS tasks to continuously poll a multi-sensor bus (DHT22, MQ-135, PIR) and apply an edge setpoint rule engine. When thresholds are crossed, optocoupler-isolated relay modules switch ventilation fans, cooling units, or air filtration. Low-overhead MQTT packets stream live telemetry over Wi-Fi to a remote monitoring dashboard. A hardware watchdog timer automatically resets the controller on any fault, guaranteeing 24/7 unattended operation.",
+        longDescription: "Off-grid shelters require constant manual oversight of temperature, humidity, air quality, and security — impractical without automation. This system uses an ESP32 running FreeRTOS tasks to continuously poll a multi-sensor bus (DHT22, MQ-135, PIR) and apply an edge setpoint rule engine. When thresholds are crossed, optocoupler-isolated relay modules switch ventilation fans, cooling units, or air filtration. Low-overhead MQTT packets stream live telemetry over Wi-Fi to a remote monitoring dashboard. A hardware watchdog timer automatically resets the controller after a timeout.",
         keyFeatures: [
             "Multi-sensor environmental telemetry bus: ambient temperature, relative humidity, air quality, and motion",
             "Autonomous closed-loop edge climate control without any cloud dependency",
             "Optocoupler-isolated relay module protecting embedded logic from high-current AC/DC appliance circuits",
             "Lightweight MQTT protocol streaming live sensor telemetry to a remote monitoring dashboard",
-            "Hardware watchdog timer with automated exception recovery for 24/7 unattended reliability",
+            "Hardware watchdog timer with automated exception recovery",
         ],
         highlights: [
             { icon: "radio", title: "Multi-Sensor Environment Array", desc: "Continuous sampling from DHT22 (temp/humidity), MQ-135 (air quality), and PIR presence sensors." },
@@ -521,11 +474,7 @@ export const projects: Project[] = [
         architectureLabel: "Hardware & Embedded Subsystems",
         problem: "Off-grid shelters need constant manual monitoring of temperature, air quality and resource levels — impractical without automation.",
         solution: "A sensor network feeding a central ESP32 controller that automates ventilation, lighting and resource alerts via an edge setpoint rule engine — designed to run completely unattended.",
-        impact: "Continuous unattended operation with automated environmental response — no manual monitoring required.",
-        metrics: [
-            { value: "24/7", label: "unattended operation" },
-            { value: "Multi-sensor", label: "environment pipeline" },
-        ],
+        impact: "The controller can respond to environmental changes locally when the monitoring dashboard is offline.",
         stack: ["ESP32", "IoT Sensors", "C++", "MQTT", "FreeRTOS", "Automation"],
         tags: ["IoT", "Embedded Systems", "ESP32", "MQTT", "FreeRTOS", "Automation", "Hardware"],
         lessons: "Reliability engineering: when there's no user to press retry, every failure path needs an automated hardware-level answer.",
@@ -575,10 +524,11 @@ export const skillDomains: SkillDomain[] = [
         label: "Frontend",
         hue: "#8B8DF9",
         skills: [
-            { name: "Next.js", level: 4, projects: ["ergrid", "eventhub"] },
-            { name: "React", level: 4, projects: ["ergrid", "eventhub", "sentinelai"] },
+            { name: "Angular", level: 3, projects: ["eventhub"] },
+            { name: "Next.js", level: 4, projects: ["ergrid"] },
+            { name: "React", level: 4, projects: ["ergrid", "sentinelai"] },
             { name: "Flutter", level: 3, projects: ["nevark-logistics"] },
-            { name: "Tailwind CSS", level: 4, projects: ["ergrid", "eventhub", "sentinelai"] },
+            { name: "Tailwind CSS", level: 4, projects: ["ergrid", "sentinelai"] },
             { name: "Framer Motion", level: 3, projects: [] },
             { name: "Three.js", level: 3, projects: [], learning: true },
         ],
@@ -655,7 +605,7 @@ export const experiences: ExperienceEntry[] = [
         role: "Frontend Developer Intern",
         context: "Logistics SaaS startup",
         period: "Apr 2026 — May 2026",
-        summary: "Built two production Flutter applications (Agency & Driver) for a logistics management platform — covering consignment lifecycle, fleet management, live GPS tracking, and driver coordination across 15+ screens in 30 days.",
+        summary: "Built two production Flutter applications (Agency & Driver) for a logistics management platform — covering consignment lifecycle, fleet management, live GPS tracking, and driver coordination.",
         highlights: [
             "Developed Agency and Driver mobile apps end-to-end with Flutter, Provider, and GoRouter",
             "Integrated live GPS tracking with Google Maps, Geolocator, and WebSocket-ready architecture",
@@ -832,12 +782,17 @@ export const contactChannels = [
     { id: "phone", label: "Phone", value: profile.phone, href: `tel:${profile.phone.replace(/\s/g, "")}` },
 ] as const;
 
+export const heroStats = [
+    { value: String(projects.length), label: "Case studies", detail: "web, mobile and hardware" },
+    { value: "2", label: "Flutter apps", detail: "built at Nevark" },
+] as const;
+
 export const sections = [
     { id: "home", label: "Home" },
-    { id: "about", label: "About" },
     { id: "projects", label: "Projects" },
-    { id: "skills", label: "Skills" },
     { id: "experience", label: "Experience" },
+    { id: "skills", label: "Skills" },
+    { id: "about", label: "About" },
     { id: "achievements", label: "Achievements" },
     { id: "opensource", label: "Open Source" },
     { id: "contact", label: "Contact" },

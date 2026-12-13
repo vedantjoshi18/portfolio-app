@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { motion } from "framer-motion";
-import Image from "next/image";
+import ProjectPreview from "./ProjectPreview";
 import {
     X, Github, ExternalLink, Target, Lightbulb, TrendingUp, GraduationCap,
     CheckCircle2, Activity,
@@ -30,7 +30,7 @@ export default function ProjectCaseStudy({ project, onClose }: ProjectCaseStudyP
     const chapters = [
         { icon: Target, label: "Problem", text: project.problem },
         { icon: Lightbulb, label: "Solution", text: project.solution },
-        { icon: TrendingUp, label: "Impact", text: project.impact },
+        { icon: TrendingUp, label: "Result", text: project.impact },
     ];
 
     return (
@@ -54,17 +54,7 @@ export default function ProjectCaseStudy({ project, onClose }: ProjectCaseStudyP
                 data-lenis-prevent
                 className="relative max-h-[88vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-glass-border bg-[#07070f] shadow-2xl scrollbar-hide"
             >
-                {/* Header visual */}
-                <div className="relative h-48 w-full md:h-64">
-                    <Image
-                        src={project.image}
-                        alt={project.title}
-                        fill
-                        sizes="(max-width: 1024px) 100vw, 896px"
-                        className="object-cover opacity-50"
-                        priority
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#07070f] via-transparent to-transparent" />
+                <div className="relative bg-gradient-to-br from-accent/10 to-transparent p-6 pr-16">
                     <button
                         onClick={onClose}
                         aria-label="Close case study"
@@ -72,7 +62,7 @@ export default function ProjectCaseStudy({ project, onClose }: ProjectCaseStudyP
                     >
                         <X className="h-5 w-5" />
                     </button>
-                    <div className="absolute bottom-4 left-6 md:left-8">
+                    <div className="relative">
                         <div className="flex flex-wrap items-center gap-2 mb-2">
                             <span className="font-mono text-sm font-bold text-accent">{project.index}</span>
                             {project.flagship && (
@@ -88,7 +78,7 @@ export default function ProjectCaseStudy({ project, onClose }: ProjectCaseStudyP
                 </div>
 
                 <div className="p-6 md:p-10 space-y-10">
-                    {/* Overview */}
+                    <ProjectPreview project={project} />
                     <p className="text-base leading-relaxed text-ink-dim">{project.longDescription}</p>
 
                     {/* Problem → Solution → Impact */}
@@ -156,16 +146,6 @@ export default function ProjectCaseStudy({ project, onClose }: ProjectCaseStudyP
                                 label={project.architectureLabel ?? "Architecture"}
                             />
                         </div>
-                    </div>
-
-                    {/* Metrics */}
-                    <div className="flex flex-wrap gap-8 border-y border-glass-border py-6">
-                        {project.metrics.map((metric) => (
-                            <div key={metric.label}>
-                                <p className="display text-2xl text-accent-bright">{metric.value}</p>
-                                <p className="mt-1 text-sm text-ink-mute">{metric.label}</p>
-                            </div>
-                        ))}
                     </div>
 
                     {/* Stack */}

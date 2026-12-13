@@ -9,9 +9,9 @@ import { cardIn, reveal, revealStagger, viewportOnce } from "@/lib/motion";
 
 export default function About() {
     return (
-        <section id="about" className="relative z-10 mx-auto w-full max-w-6xl px-6 py-32 md:px-10">
+        <section id="about" className="relative z-10 mx-auto w-full max-w-6xl px-6 py-16 md:py-32 md:px-10">
             <SectionHeading
-                index="01"
+                index="04"
                 id="about"
                 title="Built by shipping."
                 lede="Not a list of adjectives — a record of things that had to work for real people."

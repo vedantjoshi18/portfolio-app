@@ -120,7 +120,7 @@ export default function OpenSource() {
     const languages = useMemo(() => data?.languages ?? [], [data]);
 
     return (
-        <section id="opensource" className="mx-auto max-w-6xl px-6 py-32 md:px-10">
+        <section id="opensource" className="mx-auto max-w-6xl px-6 py-16 md:py-32 md:px-10">
             <SectionHeading
                 index="06"
                 id="opensource"
